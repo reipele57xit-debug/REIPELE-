@@ -1,0 +1,45 @@
+REIS MENU
+
+-- TOUCH COLOR SCRIPT | BY: REIS
+
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+
+-- Pega aparência do personagem
+local function getCharAppearance()
+	for _,v in pairs(char:GetDescendants()) do
+		if v:IsA("BasePart") then
+			return v.Color, v.Material
+		end
+	end
+end
+
+local charColor, charMaterial = getCharAppearance()
+
+-- Quando tocar algo
+local function onTouch(hit)
+	if hit:IsA("BasePart") and not hit:IsDescendantOf(char) then
+		hit.Color = charColor
+		hit.Material = charMaterial
+	end
+end
+
+-- Conectar toque em todas as partes do personagem
+for _,part in pairs(char:GetDescendants()) do
+	if part:IsA("BasePart") then
+		part.Touched:Connect(onTouch)
+	end
+end
+
+-- Reaplica ao respawn
+player.CharacterAdded:Connect(function(newChar)
+	char = newChar
+	task.wait(1)
+	charColor, charMaterial = getCharAppearance()
+
+	for _,part in pairs(char:GetDescendants()) do
+		if part:IsA("BasePart") then
+			part.Touched:Connect(onTouch)
+		end
+	end
+end)
